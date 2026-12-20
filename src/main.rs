@@ -1,3 +1,4 @@
+mod background;
 mod game;
 mod player;
 mod enemy;

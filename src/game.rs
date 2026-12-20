@@ -1,5 +1,6 @@
 use crate::enemy::Opponent;
 use crate::player::Player;
+use crate::background::Background;
 
 use macroquad::prelude::*;
 
@@ -15,6 +16,7 @@ pub struct Game {
     state: GameState,
     player: Player,
     opponents: Vec<Opponent>,
+    background: Background,
     world_speed: f32,
     distance: f32,
     bonus_points: f32,
@@ -24,27 +26,39 @@ pub struct Game {
 
 impl Game {
     pub fn new() -> Self {
-        let ground_y = screen_height() * 0.8;
         Self {
             state: GameState::Playing,
-            player: Player::new(160.0, ground_y),
+            player: Player::new(160.0, Self::ground_y()),
             opponents: Vec::new(),
-            world_speed: 350.0,
+            background: Background::new(),
+            world_speed: 200.0,
             distance: 0.0,
-            bonus_points: 0,    //touchdown, przejscie przeciwnika?
+            bonus_points: 0.0,    //touchdown, przejscie przeciwnika?
             enemy_spawn_timer: 0.0,
             field_offset: 0.0,
         }
     }
 
-    pub fn update(&mut self, dt: f32) {}
+    fn ground_y() -> f32 {
+        screen_height() * 0.7
+    }
+
+    pub fn update(&mut self, dt: f32) {
+        if self.state == GameState::Playing {
+            self.background.update(dt, self.world_speed);
+            self.distance += self.world_speed * dt;
+            if is_key_pressed(KeyCode::Up) {
+                self.player.jump();
+            }
+            if is_key_pressed(KeyCode::Down) {
+                self.player.slide();
+            }            
+            self.player.update(dt, Self::ground_y());
+        }
+    }
 
     pub fn draw(&self) {
-        clear_background(DARKGREEN);
-
-        let ground_y = screen_height() * 0.8;
-        draw_line(0.0, ground_y, screen_width(), ground_y, 4.0, WHITE);
-
+        self.background.draw(Self::ground_y());
         self.player.draw();
     }
 }
